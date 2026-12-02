@@ -7,105 +7,355 @@
 <meta name="referrer" content="no-referrer">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://docs.google.com https://*.googleusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
 <title>Dashboard Pekerjaan Tim</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23257de0'/%3E%3Crect x='7' y='8' width='5' height='16' rx='2' fill='white'/%3E%3Crect x='14' y='8' width='5' height='11' rx='2' fill='white'/%3E%3Crect x='21' y='8' width='5' height='7' rx='2' fill='white'/%3E%3C/svg%3E">
 <script src="config.js"></script>
+<script>
+  // Terapkan tema tersimpan sebelum halaman digambar (mencegah kedip)
+  try { const t = localStorage.getItem("dash-theme"); if (t) document.documentElement.dataset.theme = t; } catch (e) {}
+</script>
 <style>
   :root {
-    --bg: #f4f5f7; --panel: #ebecf0; --card: #ffffff; --text: #172b4d; --muted: #5e6c84;
-    --border: #dfe1e6; --accent: #2563eb; --danger: #d92d20; --danger-bg: #fef3f2;
-    --warn: #b54708; --warn-bg: #fffaeb; --ok: #067647; --ok-bg: #ecfdf3;
-    --shadow: 0 1px 2px rgba(9,30,66,.15);
+    color-scheme: light;
+    --page: #f6f7f9; --surface: #ffffff; --surface-2: #f1f3f6; --hover: #eef1f5;
+    --text: #191919; --text-2: #5f6670; --text-3: #8a919b;
+    --border: rgba(11,11,11,.09); --border-strong: rgba(11,11,11,.16);
+    --accent: #257de0; --accent-ink: #ffffff; --accent-soft: #e7f0fc;
+    --critical: #dc3c3d; --critical-ink: #b42318; --critical-soft: #fdecec;
+    --warning: #fbb315; --warning-ink: #8a5a00; --warning-soft: #fff6e0;
+    --good: #0aac23;  --good-ink: #006c10;  --good-soft: #e7f6e9;
+    --s-todo: #8590a2; --s-proses: #257de0; --s-review: #6a4ce2; --s-selesai: #008a17;
+    --shadow-sm: 0 1px 2px rgba(16,24,40,.06), 0 1px 1px rgba(16,24,40,.04);
+    --shadow-md: 0 8px 24px rgba(16,24,40,.12);
+    --radius: 12px;
   }
   @media (prefers-color-scheme: dark) {
-    :root {
-      --bg: #16181d; --panel: #1f2229; --card: #2a2e37; --text: #e6e8ec; --muted: #9aa3b2;
-      --border: #363b46; --accent: #60a5fa; --danger: #f97066; --danger-bg: #3a1d1b;
-      --warn: #fdb022; --warn-bg: #3a2c12; --ok: #47cd89; --ok-bg: #133024;
-      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    :root:where(:not([data-theme="light"])) {
+      color-scheme: dark;
+      --page: #0f1012; --surface: #191919; --surface-2: #202124; --hover: #26282c;
+      --text: #efefef; --text-2: #a3a8b0; --text-3: #7a8089;
+      --border: rgba(255,255,255,.09); --border-strong: rgba(255,255,255,.16);
+      --accent: #338ced; --accent-soft: #15273d;
+      --critical: #eb6263; --critical-ink: #f58f8f; --critical-soft: #3a1c1c;
+      --warning: #fbb315; --warning-ink: #fbc34a; --warning-soft: #352a10;
+      --good: #0aac23; --good-ink: #53c556; --good-soft: #13291a;
+      --s-todo: #8a93a3; --s-proses: #338ced; --s-review: #9887ef; --s-selesai: #0aac23;
+      --shadow-sm: 0 1px 2px rgba(0,0,0,.5); --shadow-md: 0 12px 32px rgba(0,0,0,.55);
     }
   }
+  :root[data-theme="dark"] {
+    color-scheme: dark;
+    --page: #0f1012; --surface: #191919; --surface-2: #202124; --hover: #26282c;
+    --text: #efefef; --text-2: #a3a8b0; --text-3: #7a8089;
+    --border: rgba(255,255,255,.09); --border-strong: rgba(255,255,255,.16);
+    --accent: #338ced; --accent-soft: #15273d;
+    --critical: #eb6263; --critical-ink: #f58f8f; --critical-soft: #3a1c1c;
+    --warning: #fbb315; --warning-ink: #fbc34a; --warning-soft: #352a10;
+    --good: #0aac23; --good-ink: #53c556; --good-soft: #13291a;
+    --s-todo: #8a93a3; --s-proses: #338ced; --s-review: #9887ef; --s-selesai: #0aac23;
+    --shadow-sm: 0 1px 2px rgba(0,0,0,.5); --shadow-md: 0 12px 32px rgba(0,0,0,.55);
+  }
+
   * { box-sizing: border-box; }
-  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-         background: var(--bg); color: var(--text); font-size: 14px; }
-  header { padding: 20px 24px 12px; display: flex; flex-wrap: wrap; gap: 12px;
-           align-items: center; justify-content: space-between; }
-  h1 { margin: 0; font-size: 22px; }
-  .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
-  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
-  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text);
-         padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
-         text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
-  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
-  .btn:hover { filter: brightness(.96); }
-  select, input[type=search] { border: 1px solid var(--border); background: var(--card);
-         color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 13px; }
-
-  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
-           gap: 12px; padding: 0 24px 16px; }
-  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
-  .stat .label { color: var(--muted); font-size: 12px; }
-  .stat .value { font-size: 24px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
-  .stat.danger .value { color: var(--danger); }
-  .stat.ok .value { color: var(--ok); }
-
-  .banner { margin: 0 24px 12px; padding: 10px 14px; border-radius: 6px; font-size: 13px;
-            background: var(--warn-bg); color: var(--warn); border: 1px solid var(--border); }
-  .banner.err { background: var(--danger-bg); color: var(--danger); }
+  html, body { margin: 0; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--page);
+         color: var(--text); font-size: 14px; line-height: 1.45; -webkit-font-smoothing: antialiased; }
+  button, input, select { font: inherit; color: inherit; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 6px; }
+  .wrap { max-width: 1440px; margin: 0 auto; padding: 0 24px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
   .hidden { display: none !important; }
 
-  .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr);
-           gap: 14px; padding: 0 24px 24px; overflow-x: auto; align-items: start; }
-  .col { background: var(--panel); border-radius: 10px; padding: 10px; min-height: 120px; }
-  .col-head { display: flex; justify-content: space-between; align-items: center;
-              padding: 4px 6px 10px; font-weight: 600; font-size: 13px; text-transform: uppercase;
-              letter-spacing: .03em; }
-  .col-head .count { background: var(--card); border-radius: 999px; padding: 1px 9px;
-                     font-size: 12px; color: var(--muted); }
-  .col-head .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
-  .cards { display: flex; flex-direction: column; gap: 8px; }
-  .empty { color: var(--muted); font-size: 12px; text-align: center; padding: 16px 0; }
+  /* ---------- Top bar ---------- */
+  .topbar { background: var(--surface); border-bottom: 1px solid var(--border); position: sticky; top: 0; z-index: 20; }
+  .topbar .wrap { display: flex; align-items: center; gap: 16px; min-height: 64px; flex-wrap: wrap; padding-block: 10px; }
+  .brand { display: flex; align-items: center; gap: 12px; margin-right: auto; min-width: 0; }
+  .logo { width: 36px; height: 36px; border-radius: 10px; background: var(--accent); display: grid; place-items: center; flex: none; }
+  .brand h1 { font-size: 17px; margin: 0; font-weight: 650; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .brand .date { font-size: 12.5px; color: var(--text-2); }
+  .sync { display: inline-flex; align-items: center; gap: 8px; font-size: 12.5px; color: var(--text-2);
+          padding: 6px 10px; border-radius: 999px; background: var(--surface-2); white-space: nowrap; }
+  .sync .dot { width: 8px; height: 8px; border-radius: 50%; background: var(--text-3); }
+  .sync.ok .dot { background: var(--good); box-shadow: 0 0 0 3px var(--good-soft); }
+  .sync.err .dot { background: var(--critical); box-shadow: 0 0 0 3px var(--critical-soft); }
+  .sync.loading .dot { background: var(--accent); animation: pulse 1s infinite; }
+  @keyframes pulse { 50% { opacity: .3; } }
 
-  .card { background: var(--card); border-radius: 8px; padding: 10px 12px; box-shadow: var(--shadow);
-          border-left: 4px solid transparent; }
-  .card.p-tinggi { border-left-color: var(--danger); }
-  .card.p-sedang { border-left-color: var(--warn); }
-  .card.p-rendah { border-left-color: var(--ok); }
-  .card .title { font-weight: 600; line-height: 1.35; }
-  .card .note { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
-  .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
-  .who { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
-  .avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
-            font-size: 11px; font-weight: 700; color: #fff; flex: none; }
-  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
-         background: var(--panel); color: var(--muted); }
-  .tag.late { background: var(--danger-bg); color: var(--danger); font-weight: 600; }
-  .tag.soon { background: var(--warn-bg); color: var(--warn); font-weight: 600; }
-  .tag.done { background: var(--ok-bg); color: var(--ok); }
+  .btn { display: inline-flex; align-items: center; gap: 8px; height: 36px; padding: 0 14px; border-radius: 8px;
+         border: 1px solid var(--border-strong); background: var(--surface); cursor: pointer; font-size: 13.5px;
+         font-weight: 550; text-decoration: none; color: var(--text); white-space: nowrap; transition: background .15s; }
+  .btn:hover { background: var(--hover); }
+  .btn.primary { background: var(--accent); border-color: transparent; color: var(--accent-ink); }
+  .btn.primary:hover { filter: brightness(1.07); background: var(--accent); }
+  .btn.icon { width: 36px; padding: 0; justify-content: center; }
+  .btn svg { width: 16px; height: 16px; flex: none; }
+  .spin svg { animation: spin .8s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  main.wrap { padding-top: 24px; padding-bottom: 40px; }
+
+  .alert { display: flex; gap: 12px; align-items: flex-start; padding: 12px 16px; border-radius: 10px; margin-bottom: 20px;
+           background: var(--warning-soft); color: var(--warning-ink); border: 1px solid var(--border); font-size: 13.5px; }
+  .alert.err { background: var(--critical-soft); color: var(--critical-ink); }
+  .alert b { display: block; margin-bottom: 2px; }
+
+  /* ---------- KPI ---------- */
+  .kpis { display: grid; grid-template-columns: repeat(5, 1fr); gap: 16px; margin-bottom: 24px; }
+  .kpi { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 16px 18px;
+         box-shadow: var(--shadow-sm); display: flex; flex-direction: column; gap: 6px; min-width: 0; text-align: left; }
+  button.kpi { cursor: pointer; transition: border-color .15s, transform .15s; }
+  button.kpi:hover { border-color: var(--border-strong); transform: translateY(-1px); }
+  button.kpi[aria-pressed="true"] { border-color: currentColor; box-shadow: 0 0 0 1px currentColor; }
+  .kpi .label { display: flex; align-items: center; gap: 8px; font-size: 13px; color: var(--text-2); font-weight: 500; }
+  .kpi .ico { width: 26px; height: 26px; border-radius: 7px; display: grid; place-items: center; flex: none; }
+  .kpi .ico svg { width: 15px; height: 15px; }
+  .kpi .value { font-size: 30px; font-weight: 700; letter-spacing: -.02em; line-height: 1.1; color: var(--text); }
+  .kpi .hint { font-size: 12px; color: var(--text-3); }
+  .bar { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; margin-top: 4px; }
+  .bar > span { display: block; height: 100%; border-radius: 999px; background: var(--good); transition: width .4s; }
+
+  /* ---------- Toolbar ---------- */
+  .toolbar { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; margin-bottom: 16px; }
+  .tabs { display: inline-flex; background: var(--surface-2); padding: 3px; border-radius: 10px; gap: 2px; }
+  .tabs button { border: 0; background: transparent; height: 32px; padding: 0 14px; border-radius: 8px; cursor: pointer;
+                 font-size: 13.5px; font-weight: 550; color: var(--text-2); display: inline-flex; align-items: center; gap: 6px; }
+  .tabs button svg { width: 15px; height: 15px; }
+  .tabs button[aria-selected="true"] { background: var(--surface); color: var(--text); box-shadow: var(--shadow-sm); }
+  .search { position: relative; flex: 1 1 220px; max-width: 320px; }
+  .search svg { position: absolute; left: 11px; top: 50%; transform: translateY(-50%); width: 16px; height: 16px; color: var(--text-3); pointer-events: none; }
+  .search input { width: 100%; height: 36px; padding: 0 12px 0 34px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface); }
+  .select { height: 36px; padding: 0 30px 0 12px; border-radius: 8px; border: 1px solid var(--border-strong); background: var(--surface);
+            cursor: pointer; appearance: none; background-image: linear-gradient(45deg, transparent 50%, var(--text-2) 50%), linear-gradient(135deg, var(--text-2) 50%, transparent 50%);
+            background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px; background-size: 5px 5px; background-repeat: no-repeat; }
+  .linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 13px; font-weight: 550; padding: 4px; }
+  .result-info { font-size: 13px; color: var(--text-2); margin-left: auto; }
+
+  /* ---------- Kanban ---------- */
+  .board { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(260px, 1fr)); gap: 16px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
+  .col { background: var(--surface-2); border-radius: var(--radius); padding: 12px; min-height: 140px; }
+  .col-head { display: flex; align-items: center; gap: 8px; padding: 2px 4px 12px; font-weight: 650; font-size: 13.5px; }
+  .col-head .sdot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
+  .col-head .count { margin-left: auto; font-size: 12px; font-weight: 600; color: var(--text-2); background: var(--surface);
+                     border-radius: 999px; padding: 1px 9px; border: 1px solid var(--border); }
+  .cards { display: flex; flex-direction: column; gap: 10px; }
+  .card { width: 100%; text-align: left; background: var(--surface); border: 1px solid var(--border); border-radius: 10px; padding: 12px 14px;
+          box-shadow: var(--shadow-sm); cursor: pointer; display: flex; flex-direction: column; gap: 8px; transition: border-color .15s, box-shadow .15s, transform .15s; }
+  .card:hover { border-color: var(--border-strong); box-shadow: var(--shadow-md); transform: translateY(-1px); }
+  .card.is-late { border-color: color-mix(in srgb, var(--critical) 45%, transparent); }
+  .card .title { font-weight: 600; font-size: 14px; line-height: 1.35; }
+  .card .note { color: var(--text-2); font-size: 12.5px; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .card .foot { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 2px; }
+  .person { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-2); min-width: 0; }
+  .person span:last-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; font-size: 10.5px; font-weight: 700; color: #fff; flex: none; }
+  .avatar.lg { width: 40px; height: 40px; font-size: 14px; }
+  .empty-col { display: grid; place-items: center; text-align: center; color: var(--text-3); font-size: 12.5px; padding: 20px 8px;
+               border: 1.5px dashed var(--border-strong); border-radius: 10px; }
+
+  .chip { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 6px;
+          white-space: nowrap; background: var(--surface-2); color: var(--text-2); }
+  .chip svg { width: 12px; height: 12px; }
+  .chip.late { background: var(--critical-soft); color: var(--critical-ink); }
+  .chip.soon { background: var(--warning-soft); color: var(--warning-ink); }
+  .chip.done { background: var(--good-soft); color: var(--good-ink); }
+  .prio { display: inline-flex; align-items: center; gap: 5px; font-size: 11.5px; font-weight: 600; color: var(--text-2); }
+  .prio i { width: 8px; height: 8px; border-radius: 2px; display: inline-block; }
+  .prio.tinggi i { background: var(--critical); } .prio.sedang i { background: var(--warning); } .prio.rendah i { background: var(--text-3); }
+  .card .top { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+
+  /* ---------- Table ---------- */
+  .table-wrap { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); overflow: auto; box-shadow: var(--shadow-sm); }
+  table { width: 100%; border-collapse: collapse; min-width: 760px; }
+  th, td { text-align: left; padding: 11px 16px; border-bottom: 1px solid var(--border); vertical-align: middle; }
+  th { font-size: 12px; font-weight: 600; color: var(--text-2); text-transform: uppercase; letter-spacing: .04em; background: var(--surface-2); position: sticky; top: 0; }
+  th button { border: 0; background: none; cursor: pointer; font: inherit; color: inherit; text-transform: inherit; letter-spacing: inherit; padding: 0; display: inline-flex; gap: 4px; }
+  tbody tr { cursor: pointer; } tbody tr:hover { background: var(--hover); }
+  tbody tr:last-child td { border-bottom: 0; }
+  td.num { font-variant-numeric: tabular-nums; }
+  .status-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 550; }
+  .status-pill i { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* ---------- People ---------- */
+  .people { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 16px; }
+  .pcard { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: 18px; box-shadow: var(--shadow-sm); }
+  .pcard header { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+  .pcard h3 { margin: 0; font-size: 15px; } .pcard .sub { font-size: 12.5px; color: var(--text-2); }
+  .pcard .pct { margin-left: auto; text-align: right; } .pcard .pct b { font-size: 20px; display: block; line-height: 1.1; }
+  .stack { display: flex; height: 10px; border-radius: 999px; overflow: hidden; gap: 2px; background: var(--surface-2); }
+  .stack span { height: 100%; } .stack span:first-child { border-radius: 999px 0 0 999px; } .stack span:last-child { border-radius: 0 999px 999px 0; }
+  .legend { display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12px; color: var(--text-2); margin: 10px 0 12px; }
+  .legend span { display: inline-flex; align-items: center; gap: 6px; } .legend i { width: 8px; height: 8px; border-radius: 2px; }
+  .plist { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--border); }
+  .plist li { display: flex; justify-content: space-between; align-items: center; gap: 8px; padding: 8px 0; border-bottom: 1px solid var(--border); font-size: 13px; cursor: pointer; }
+  .plist li:last-child { border-bottom: 0; } .plist li:hover .t { color: var(--accent); }
+  .plist .t { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ---------- Empty / skeleton ---------- */
+  .empty { text-align: center; padding: 56px 20px; background: var(--surface); border: 1px dashed var(--border-strong); border-radius: var(--radius); color: var(--text-2); }
+  .empty h3 { color: var(--text); margin: 8px 0 4px; font-size: 16px; }
+  .skel { background: linear-gradient(90deg, var(--surface-2) 25%, var(--hover) 50%, var(--surface-2) 75%); background-size: 200% 100%;
+          animation: sh 1.2s infinite; border-radius: 10px; }
+  @keyframes sh { to { background-position: -200% 0; } }
+
+  /* ---------- Dialog ---------- */
+  dialog { border: 0; border-radius: 16px; padding: 0; width: min(520px, calc(100vw - 32px)); background: var(--surface); color: var(--text); box-shadow: var(--shadow-md); }
+  dialog::backdrop { background: rgba(10,12,16,.45); backdrop-filter: blur(2px); }
+  .dlg-head { display: flex; align-items: flex-start; gap: 12px; padding: 20px 22px 12px; }
+  .dlg-head h2 { margin: 0; font-size: 18px; line-height: 1.3; flex: 1; }
+  .dlg-body { padding: 4px 22px 8px; }
+  .dlg-foot { display: flex; gap: 10px; justify-content: flex-end; padding: 16px 22px 20px; border-top: 1px solid var(--border); margin-top: 12px; }
+  .fields { display: grid; grid-template-columns: 120px 1fr; gap: 12px 16px; font-size: 13.5px; align-items: center; }
+  .fields dt { color: var(--text-2); } .fields dd { margin: 0; }
+  .note-box { background: var(--surface-2); border-radius: 10px; padding: 12px 14px; font-size: 13.5px; white-space: pre-wrap; margin-top: 16px; }
+  ol.steps { padding-left: 20px; margin: 0; display: grid; gap: 10px; font-size: 14px; }
+  ol.steps code { background: var(--surface-2); padding: 1px 6px; border-radius: 4px; font-size: 12.5px; }
+
+  footer.foot { text-align: center; font-size: 12.5px; color: var(--text-3); padding: 8px 24px 32px; }
+  footer.foot button { color: var(--accent); }
+
+  /* ---------- Responsive ---------- */
+  @media (max-width: 1100px) { .kpis { grid-template-columns: repeat(3, 1fr); } }
+  @media (max-width: 760px) {
+    .wrap { padding: 0 14px; }
+    .topbar { position: static; }
+    .topbar .wrap { gap: 8px; }
+    .brand { flex-basis: 100%; }
+    #btnEdit { margin-left: auto; }
+    .kpis { grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    .kpi:first-child { grid-column: span 2; }
+    .kpi { padding: 12px 14px; } .kpi .value { font-size: 24px; }
+    .board { grid-template-columns: 1fr; overflow: visible; }
+    .search { max-width: none; flex-basis: 100%; order: 3; }
+    .result-info { margin-left: 0; }
+    .sync .txt { display: none; }
+    .btn .lbl { display: none; } .btn.primary .lbl { display: inline; }
+    .brand .date { display: none; }
+    .fields { grid-template-columns: 100px 1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
 </style>
 </head>
 <body>
-<header>
-  <div>
-    <h1 id="judul">Dashboard Pekerjaan Tim</h1>
-    <div class="sub" id="lastUpdate">Memuat data…</div>
-  </div>
-  <div class="actions">
-    <input type="search" id="cari" placeholder="Cari tugas…">
-    <select id="filterPic"><option value="">Semua orang</option></select>
-    <button class="btn" id="refresh" title="Muat ulang data">⟳ Muat ulang</button>
-    <a class="btn primary hidden" id="editLink" target="_blank" rel="noopener">✎ Edit Data</a>
+
+<!-- Ikon SVG yang dipakai ulang -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="i-refresh" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><path d="M21 3v6h-6"/></symbol>
+  <symbol id="i-edit" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20h9"/><path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4Z"/></symbol>
+  <symbol id="i-plus" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></symbol>
+  <symbol id="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8Z"/></symbol>
+  <symbol id="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></symbol>
+  <symbol id="i-help" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M9.5 9a2.5 2.5 0 0 1 4.9.8c0 1.7-2.4 2.2-2.4 3.7"/><path d="M12 17h.01"/></symbol>
+  <symbol id="i-search" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></symbol>
+  <symbol id="i-board" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></symbol>
+  <symbol id="i-table" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M3 15h18M9 10v10"/></symbol>
+  <symbol id="i-users" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M21.5 20a6.5 6.5 0 0 0-4-6"/></symbol>
+  <symbol id="i-list" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></symbol>
+  <symbol id="i-play" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></symbol>
+  <symbol id="i-alert" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0Z"/><path d="M12 9v4M12 17h.01"/></symbol>
+  <symbol id="i-clock" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+  <symbol id="i-cal" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></symbol>
+  <symbol id="i-x" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6 6 18M6 6l12 12"/></symbol>
+  <symbol id="i-inbox" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-6l-2 3h-4l-2-3H2"/><path d="M5.5 5.1 2 12v6a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-6l-3.5-6.9A2 2 0 0 0 16.7 4H7.3a2 2 0 0 0-1.8 1.1Z"/></symbol>
+</svg>
+
+<header class="topbar">
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="#fff"><rect x="3" y="4" width="5" height="16" rx="1.5"/><rect x="10" y="4" width="5" height="11" rx="1.5"/><rect x="17" y="4" width="4" height="7" rx="1.5"/></svg>
+      </div>
+      <div style="min-width:0">
+        <h1 id="judul">Dashboard Pekerjaan Tim</h1>
+        <div class="date" id="tanggal"></div>
+      </div>
+    </div>
+    <span class="sync loading" id="sync" role="status"><span class="dot"></span><span class="txt">Memuat data…</span></span>
+    <button class="btn icon" id="btnRefresh" title="Muat ulang data" aria-label="Muat ulang data"><svg><use href="#i-refresh"/></svg></button>
+    <button class="btn icon" id="btnTheme" title="Ganti mode terang/gelap" aria-label="Ganti mode terang/gelap"><svg><use href="#i-moon"/></svg></button>
+    <button class="btn icon" id="btnHelp" title="Cara mengupdate pekerjaan" aria-label="Bantuan"><svg><use href="#i-help"/></svg></button>
+    <a class="btn primary hidden" id="btnEdit" target="_blank" rel="noopener noreferrer"><svg><use href="#i-plus"/></svg><span class="lbl">Tambah / Edit Tugas</span></a>
   </div>
 </header>
 
-<div class="banner hidden" id="banner"></div>
+<main class="wrap">
+  <div id="alert"></div>
 
-<section class="stats">
-  <div class="stat"><div class="label">Total tugas</div><div class="value" id="sTotal">–</div></div>
-  <div class="stat"><div class="label">Sedang berjalan</div><div class="value" id="sJalan">–</div></div>
-  <div class="stat ok"><div class="label">Selesai</div><div class="value" id="sSelesai">–</div></div>
-  <div class="stat danger"><div class="label">Terlambat</div><div class="value" id="sTelat">–</div></div>
-</section>
+  <section class="kpis" aria-label="Ringkasan">
+    <div class="kpi" style="color:var(--accent)">
+      <div class="label"><span class="ico" style="background:var(--accent-soft)"><svg><use href="#i-list"/></svg></span>Total tugas</div>
+      <div class="value" id="kTotal">–</div><div class="hint" id="kTotalHint">&nbsp;</div>
+    </div>
+    <div class="kpi" style="color:var(--s-proses)">
+      <div class="label"><span class="ico" style="background:var(--accent-soft)"><svg><use href="#i-play"/></svg></span>Sedang berjalan</div>
+      <div class="value" id="kJalan">–</div><div class="hint">belum selesai</div>
+    </div>
+    <div class="kpi" style="color:var(--good-ink)">
+      <div class="label"><span class="ico" style="background:var(--good-soft)"><svg><use href="#i-check"/></svg></span>Selesai</div>
+      <div class="value" id="kSelesai">–</div>
+      <div class="bar" title="Persentase selesai"><span id="kBar" style="width:0"></span></div>
+      <div class="hint" id="kPct">&nbsp;</div>
+    </div>
+    <button class="kpi" id="kLateBtn" aria-pressed="false" style="color:var(--critical-ink)" title="Klik untuk menampilkan hanya tugas terlambat">
+      <div class="label"><span class="ico" style="background:var(--critical-soft)"><svg><use href="#i-alert"/></svg></span>Terlambat</div>
+      <div class="value" id="kTelat">–</div><div class="hint">klik untuk filter</div>
+    </button>
+    <button class="kpi" id="kSoonBtn" aria-pressed="false" style="color:var(--warning-ink)" title="Klik untuk menampilkan tugas yang jatuh tempo ≤ 3 hari">
+      <div class="label"><span class="ico" style="background:var(--warning-soft)"><svg><use href="#i-clock"/></svg></span>Jatuh tempo ≤ 3 hari</div>
+      <div class="value" id="kSoon">–</div><div class="hint">klik untuk filter</div>
+    </button>
+  </section>
 
-<main class="board" id="board"></main>
+  <section class="toolbar" aria-label="Tampilan dan filter">
+    <div class="tabs" role="tablist" aria-label="Pilih tampilan">
+      <button role="tab" data-view="kanban" aria-selected="true"><svg><use href="#i-board"/></svg>Kanban</button>
+      <button role="tab" data-view="tabel" aria-selected="false"><svg><use href="#i-table"/></svg>Tabel</button>
+      <button role="tab" data-view="orang" aria-selected="false"><svg><use href="#i-users"/></svg>Per Orang</button>
+    </div>
+    <label class="search"><span class="sr">Cari tugas</span><svg><use href="#i-search"/></svg>
+      <input type="search" id="fCari" placeholder="Cari tugas, catatan, atau nama…"></label>
+    <label><span class="sr">Filter orang</span><select class="select" id="fPic"><option value="">Semua orang</option></select></label>
+    <label><span class="sr">Filter prioritas</span><select class="select" id="fPrio">
+      <option value="">Semua prioritas</option><option>Tinggi</option><option>Sedang</option><option>Rendah</option></select></label>
+    <button class="linkbtn hidden" id="fReset">Hapus filter</button>
+    <span class="result-info" id="info"></span>
+  </section>
+
+  <section id="view" aria-live="polite"></section>
+</main>
+
+<footer class="foot">
+  Data diambil langsung dari Google Sheets dan diperbarui otomatis. ·
+  <button class="linkbtn" id="btnHelp2">Cara mengupdate pekerjaan</button>
+</footer>
+
+<!-- Detail tugas -->
+<dialog id="dlgTask" aria-labelledby="dTitle">
+  <div class="dlg-head"><h2 id="dTitle"></h2>
+    <button class="btn icon" data-close aria-label="Tutup"><svg><use href="#i-x"/></svg></button></div>
+  <div class="dlg-body" id="dBody"></div>
+  <div class="dlg-foot">
+    <button class="btn" data-close>Tutup</button>
+    <a class="btn primary" id="dEdit" target="_blank" rel="noopener noreferrer"><svg><use href="#i-edit"/></svg>Edit di Google Sheets</a>
+  </div>
+</dialog>
+
+<!-- Bantuan -->
+<dialog id="dlgHelp" aria-labelledby="hTitle">
+  <div class="dlg-head"><h2 id="hTitle">Cara mengupdate pekerjaan</h2>
+    <button class="btn icon" data-close aria-label="Tutup"><svg><use href="#i-x"/></svg></button></div>
+  <div class="dlg-body">
+    <ol class="steps">
+      <li>Klik tombol <b>Tambah / Edit Tugas</b> di kanan atas. Google Sheets akan terbuka.</li>
+      <li><b>Tugas baru:</b> isi satu baris baru di bawah data terakhir.</li>
+      <li><b>Pindah status:</b> ubah kolom <b>Status</b>, pilih salah satu: <span id="hStatus"></span>.</li>
+      <li><b>Prioritas:</b> <code>Tinggi</code>, <code>Sedang</code>, atau <code>Rendah</code>.</li>
+      <li><b>Deadline:</b> tulis tanggal, misalnya <code>20/12/2026</code> atau <code>20 Desember 2026</code>.</li>
+      <li>Simpan otomatis. Dashboard akan menampilkan perubahan dalam <b>1–5 menit</b>.</li>
+    </ol>
+    <div class="note-box">Belum bisa mengedit? Minta pemilik dashboard menambahkan email Anda sebagai <b>Editor</b> di Google Sheets.</div>
+  </div>
+  <div class="dlg-foot"><button class="btn primary" data-close>Mengerti</button></div>
+</dialog>
 
 <script>
 const CFG = Object.assign({
@@ -122,160 +372,293 @@ Integrasi API v2,Dewi,Review,Tinggi,2026-11-28,Menunggu approval
 Rapat evaluasi Q3,Sari,Selesai,Rendah,2026-11-25,Notulen sudah dikirim
 Kontrak vendor baru,Andi,Selesai,Sedang,2026-11-30,`;
 
-const WARNA_KOLOM = ["#8590a2", "#2563eb", "#f79009", "#12b76a", "#7a5af8", "#ee46bc"];
-const WARNA_AVATAR = ["#2563eb", "#7a5af8", "#ee46bc", "#f79009", "#12b76a", "#06aed4", "#d92d20", "#4e5ba6"];
+// Warna status mengikuti urutan kolom (tetap, tidak berputar)
+const WARNA_STATUS = ["var(--s-todo)", "var(--s-proses)", "var(--s-review)", "var(--s-selesai)", "#f47230", "#ee7fac", "#00b894", "#f2a600"];
+const WARNA_AVATAR = ["#257de0", "#6a4ce2", "#d0487f", "#c75a1c", "#00876c", "#1757ac", "#8a5a00", "#b42318"];
 const $ = id => document.getElementById(id);
-let semuaTugas = [];
+const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem("dash-" + k)) ?? d; } catch (e) { return d; } },
+             set(k, v) { try { localStorage.setItem("dash-" + k, JSON.stringify(v)); } catch (e) {} } };
 
-// ---------- Parser CSV (mendukung tanda kutip & koma di dalam sel) ----------
+const state = { tugas: [], view: LS.get("view", "kanban"), cari: "", pic: "", prio: "", quick: "", sort: { key: "deadline", dir: 1 }, loaded: false };
+
+// ---------- Util ----------
 function parseCSV(text) {
-  const rows = []; let row = [], field = "", q = false;
+  const rows = []; let row = [], f = "", q = false;
   for (let i = 0; i < text.length; i++) {
     const c = text[i];
-    if (q) {
-      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
-      else if (c === '"') q = false;
-      else field += c;
-    } else if (c === '"') q = true;
-    else if (c === ",") { row.push(field); field = ""; }
-    else if (c === "\n" || c === "\r") {
-      if (c === "\r" && text[i + 1] === "\n") i++;
-      row.push(field); rows.push(row); row = []; field = "";
-    } else field += c;
+    if (q) { if (c === '"' && text[i + 1] === '"') { f += '"'; i++; } else if (c === '"') q = false; else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
   }
-  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  if (f !== "" || row.length) { row.push(f); rows.push(row); }
   return rows.filter(r => r.some(v => v.trim() !== ""));
 }
-
-function keObjek(rows) {
-  const head = rows[0].map(h => h.trim().toLowerCase());
-  const idx = k => head.indexOf(k);
-  return rows.slice(1).map(r => {
-    const get = k => (idx(k) >= 0 ? (r[idx(k)] || "").trim() : "");
-    return { tugas: get("tugas"), pic: get("pic"), status: get("status"),
-             prioritas: get("prioritas"), deadline: parseTanggal(get("deadline")), catatan: get("catatan") };
-  }).filter(t => t.tugas);
-}
-
-// Mendukung 2026-12-05, 05/12/2026, 5-12-2026, dan "5 Des 2026"
+const BULAN_ID = ["jan","feb","mar","apr","mei","jun","jul","agu","sep","okt","nov","des"];
+const BULAN_EN = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"];
 function parseTanggal(s) {
-  if (!s) return null;
+  if (!s) return null; s = s.trim();
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
   if (m) return new Date(+m[1], m[2] - 1, +m[3]);
   m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
   if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, m[2] - 1, +m[1]); }
-  const bulan = ["jan","feb","mar","apr","mei","jun","jul","agu","sep","okt","nov","des"];
-  m = s.toLowerCase().match(/^(\d{1,2})\s+([a-z]{3})\w*\s+(\d{4})$/);
-  if (m) { let b = bulan.indexOf(m[2]); if (b < 0) b = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[2]);
-           if (b >= 0) return new Date(+m[3], b, +m[1]); }
+  m = s.toLowerCase().match(/^(\d{1,2})\s+([a-z]+)\.?\s+(\d{4})$/);
+  if (m) { const k = m[2].slice(0, 3); let b = BULAN_ID.indexOf(k); if (b < 0) b = BULAN_EN.indexOf(k); if (b >= 0) return new Date(+m[3], b, +m[1]); }
   const d = new Date(s); return isNaN(d) ? null : d;
 }
-
-const sama = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
-const hariIni = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
-const selisihHari = d => Math.round((d - hariIni()) / 86400000);
-const fmtTgl = d => d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
-const inisial = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "?";
+function keTugas(rows) {
+  if (!rows.length) return [];
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const col = k => head.indexOf(k);
+  return rows.slice(1).map((r, i) => {
+    const g = k => (col(k) >= 0 ? (r[col(k)] || "").trim() : "");
+    const st = g("status");
+    return { id: i, baris: i + 2, tugas: g("tugas"), pic: g("pic"), status: st, prioritas: kapital(g("prioritas")),
+             deadlineTeks: g("deadline"), deadline: parseTanggal(g("deadline")), catatan: g("catatan") };
+  }).filter(t => t.tugas);
+}
+const kapital = s => s ? s[0].toUpperCase() + s.slice(1).toLowerCase() : "";
+const norm = s => (s || "").trim().toLowerCase();
+const today = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const sisaHari = d => Math.round((d - today()) / 86400000);
+const fmtTgl = (d, y) => d.toLocaleDateString("id-ID", y ? { day: "numeric", month: "long", year: "numeric" } : { day: "numeric", month: "short" });
+const inisial = n => n.split(/\s+/).filter(Boolean).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "?";
 const warnaNama = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return WARNA_AVATAR[h % WARNA_AVATAR.length]; };
-const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const selesai = t => sama(t.status, CFG.statusSelesai);
-const telat = t => !selesai(t) && t.deadline && selisihHari(t.deadline) < 0;
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const icon = (id, cls = "") => `<svg class="${cls}" aria-hidden="true"><use href="#i-${id}"/></svg>`;
+const isDone = t => norm(t.status) === norm(CFG.statusSelesai);
+const isLate = t => !isDone(t) && t.deadline && sisaHari(t.deadline) < 0;
+const isSoon = t => !isDone(t) && t.deadline && sisaHari(t.deadline) >= 0 && sisaHari(t.deadline) <= 3;
+
+function daftarStatus(data) {
+  const list = [...CFG.kolomStatus];
+  data.forEach(t => { const s = t.status || "Tanpa status"; if (!list.some(k => norm(k) === norm(s))) list.push(s); });
+  return list;
+}
+const warnaStatus = s => { const i = daftarStatus(state.tugas).findIndex(k => norm(k) === norm(s || "Tanpa status")); return WARNA_STATUS[Math.max(0, i) % WARNA_STATUS.length]; };
+
+function chipDeadline(t) {
+  if (!t.deadline) return t.deadlineTeks ? `<span class="chip">${esc(t.deadlineTeks)}</span>` : "";
+  const h = sisaHari(t.deadline);
+  if (isDone(t)) return `<span class="chip done">${icon("check")}${fmtTgl(t.deadline)}</span>`;
+  if (h < 0) return `<span class="chip late">${icon("alert")}Telat ${-h} hari</span>`;
+  if (h === 0) return `<span class="chip soon">${icon("clock")}Hari ini</span>`;
+  if (h === 1) return `<span class="chip soon">${icon("clock")}Besok</span>`;
+  if (h <= 3) return `<span class="chip soon">${icon("clock")}${h} hari lagi</span>`;
+  return `<span class="chip">${icon("cal")}${fmtTgl(t.deadline)}</span>`;
+}
+const prioHtml = p => p ? `<span class="prio ${norm(p)}"><i></i>${esc(p)}</span>` : "";
+const personHtml = n => n ? `<span class="person"><span class="avatar" style="background:${warnaNama(n)}">${esc(inisial(n))}</span><span>${esc(n)}</span></span>`
+                          : `<span class="person" style="font-style:italic">Belum ada PIC</span>`;
+
+// ---------- Filter ----------
+function filtered() {
+  const q = norm(state.cari);
+  return state.tugas.filter(t =>
+    (!state.pic || t.pic === state.pic) &&
+    (!state.prio || norm(t.prioritas) === norm(state.prio)) &&
+    (state.quick !== "late" || isLate(t)) &&
+    (state.quick !== "soon" || isSoon(t)) &&
+    (!q || norm(`${t.tugas} ${t.catatan} ${t.pic} ${t.status}`).includes(q)));
+}
+const byDeadline = (a, b) => (a.deadline ? a.deadline.getTime() : 9e15) - (b.deadline ? b.deadline.getTime() : 9e15);
+const PRIO_RANK = { tinggi: 0, sedang: 1, rendah: 2 };
+const byPrioDeadline = (a, b) => (PRIO_RANK[norm(a.prioritas)] ?? 3) - (PRIO_RANK[norm(b.prioritas)] ?? 3) || byDeadline(a, b);
 
 // ---------- Render ----------
 function render() {
-  const q = $("cari").value.trim().toLowerCase();
-  const pic = $("filterPic").value;
-  const data = semuaTugas.filter(t =>
-    (!pic || t.pic === pic) &&
-    (!q || (t.tugas + " " + t.catatan + " " + t.pic).toLowerCase().includes(q)));
+  if (!state.loaded) return;
+  const all = state.tugas, data = filtered();
+  const done = all.filter(isDone).length, pct = all.length ? Math.round(done / all.length * 100) : 0;
+  $("kTotal").textContent = all.length;
+  $("kTotalHint").textContent = `${new Set(all.map(t => t.pic).filter(Boolean)).size} orang terlibat`;
+  $("kJalan").textContent = all.length - done;
+  $("kSelesai").textContent = done;
+  $("kBar").style.width = pct + "%";
+  $("kPct").textContent = `${pct}% dari total tugas`;
+  $("kTelat").textContent = all.filter(isLate).length;
+  $("kSoon").textContent = all.filter(isSoon).length;
+  $("kLateBtn").setAttribute("aria-pressed", state.quick === "late");
+  $("kSoonBtn").setAttribute("aria-pressed", state.quick === "soon");
 
-  $("sTotal").textContent = data.length;
-  $("sSelesai").textContent = data.filter(selesai).length;
-  $("sJalan").textContent = data.filter(t => !selesai(t)).length;
-  $("sTelat").textContent = data.filter(telat).length;
+  const aktif = state.cari || state.pic || state.prio || state.quick;
+  $("fReset").classList.toggle("hidden", !aktif);
+  $("info").textContent = aktif ? `Menampilkan ${data.length} dari ${all.length} tugas` : `${all.length} tugas`;
+  document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === state.view));
 
-  // Status yang tidak dikenal tetap ditampilkan di kolom tambahan
-  const kolom = [...CFG.kolomStatus];
-  data.forEach(t => { const s = t.status || "Tanpa status"; if (!kolom.some(k => sama(k, s))) kolom.push(s); });
-
-  $("board").innerHTML = kolom.map((k, i) => {
-    const isi = data.filter(t => sama(t.status || "Tanpa status", k))
-      .sort((a, b) => (a.deadline || Infinity) - (b.deadline || Infinity));
-    return `<section class="col">
-      <div class="col-head"><span><span class="dot" style="background:${WARNA_KOLOM[i % WARNA_KOLOM.length]}"></span>${esc(k)}</span>
-        <span class="count">${isi.length}</span></div>
-      <div class="cards">${isi.length ? isi.map(kartu).join("") : '<div class="empty">Belum ada tugas</div>'}</div>
-    </section>`;
-  }).join("");
+  if (!all.length) { $("view").innerHTML = emptyHtml("Belum ada tugas", "Tambahkan tugas pertama di Google Sheets, dan tugas itu akan muncul di sini."); return; }
+  if (!data.length) { $("view").innerHTML = emptyHtml("Tidak ada tugas yang cocok", "Coba ubah kata kunci atau hapus filter."); return; }
+  $("view").innerHTML = state.view === "tabel" ? renderTabel(data) : state.view === "orang" ? renderOrang(data) : renderKanban(data);
 }
 
-function kartu(t) {
-  const p = t.prioritas.toLowerCase();
-  let tag = "";
-  if (t.deadline) {
-    const h = selisihHari(t.deadline);
-    if (selesai(t)) tag = `<span class="tag done">✔ ${fmtTgl(t.deadline)}</span>`;
-    else if (h < 0) tag = `<span class="tag late">⚠ Telat ${-h} hari</span>`;
-    else if (h === 0) tag = `<span class="tag soon">⏰ Hari ini</span>`;
-    else if (h <= 2) tag = `<span class="tag soon">⏰ ${h} hari lagi</span>`;
-    else tag = `<span class="tag">📅 ${fmtTgl(t.deadline)}</span>`;
-  }
-  return `<article class="card ${["tinggi","sedang","rendah"].includes(p) ? "p-" + p : ""}"
-      title="Prioritas: ${esc(t.prioritas || "-")}">
+function emptyHtml(judul, teks) {
+  return `<div class="empty">${icon("inbox")}<h3>${esc(judul)}</h3><div>${esc(teks)}</div></div>`
+    .replace('<svg class=""', '<svg style="width:40px;height:40px;color:var(--text-3)"');
+}
+
+function renderKanban(data) {
+  const cols = daftarStatus(data);
+  return `<div class="board" style="--cols:${cols.length}">` + cols.map(k => {
+    const isi = data.filter(t => norm(t.status || "Tanpa status") === norm(k)).sort(isDone({ status: k }) ? (a, b) => -byDeadline(a, b) : byPrioDeadline);
+    return `<section class="col" aria-label="${esc(k)}">
+      <div class="col-head"><span class="sdot" style="background:${warnaStatus(k)}"></span>${esc(k)}<span class="count">${isi.length}</span></div>
+      <div class="cards">${isi.length ? isi.map(cardHtml).join("") : `<div class="empty-col">Tidak ada tugas</div>`}</div></section>`;
+  }).join("") + `</div>`;
+}
+function cardHtml(t) {
+  return `<button class="card${isLate(t) ? " is-late" : ""}" data-id="${t.id}">
+    <div class="top">${prioHtml(t.prioritas) || "<span></span>"}${chipDeadline(t)}</div>
     <div class="title">${esc(t.tugas)}</div>
     ${t.catatan ? `<div class="note">${esc(t.catatan)}</div>` : ""}
-    <div class="meta">
-      <span class="who">${t.pic ? `<span class="avatar" style="background:${warnaNama(t.pic)}">${esc(inisial(t.pic))}</span>${esc(t.pic)}` : "<i>Belum ada PIC</i>"}</span>
-      ${tag}
-    </div>
-  </article>`;
+    <div class="foot">${personHtml(t.pic)}</div></button>`;
 }
 
-function isiFilterPic() {
-  const sel = $("filterPic"), cur = sel.value;
-  const nama = [...new Set(semuaTugas.map(t => t.pic).filter(Boolean))].sort();
-  sel.innerHTML = '<option value="">Semua orang</option>' + nama.map(n => `<option>${esc(n)}</option>`).join("");
-  if (nama.includes(cur)) sel.value = cur;
+function renderTabel(data) {
+  const { key, dir } = state.sort;
+  const getters = { tugas: t => norm(t.tugas), pic: t => norm(t.pic), status: t => daftarStatus(state.tugas).findIndex(k => norm(k) === norm(t.status)),
+                    prioritas: t => PRIO_RANK[norm(t.prioritas)] ?? 3, deadline: t => t.deadline ? t.deadline.getTime() : 9e15 };
+  const rows = [...data].sort((a, b) => { const x = getters[key](a), y = getters[key](b); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
+  const th = (k, label) => `<th aria-sort="${key === k ? (dir > 0 ? "ascending" : "descending") : "none"}"><button data-sort="${k}">${label}${key === k ? (dir > 0 ? " ↑" : " ↓") : ""}</button></th>`;
+  return `<div class="table-wrap"><table><thead><tr>${th("tugas", "Tugas")}${th("pic", "PIC")}${th("status", "Status")}${th("prioritas", "Prioritas")}${th("deadline", "Deadline")}</tr></thead><tbody>` +
+    rows.map(t => `<tr data-id="${t.id}" tabindex="0">
+      <td><div style="font-weight:600">${esc(t.tugas)}</div>${t.catatan ? `<div style="font-size:12.5px;color:var(--text-2)">${esc(t.catatan)}</div>` : ""}</td>
+      <td>${personHtml(t.pic)}</td>
+      <td><span class="status-pill"><i style="background:${warnaStatus(t.status)}"></i>${esc(t.status || "Tanpa status")}</span></td>
+      <td>${prioHtml(t.prioritas) || "—"}</td>
+      <td class="num">${chipDeadline(t) || "—"}</td></tr>`).join("") + `</tbody></table></div>`;
 }
 
-function banner(msg, err) {
-  const b = $("banner");
-  b.className = "banner" + (err ? " err" : "") + (msg ? "" : " hidden");
-  b.innerHTML = msg || "";
+function renderOrang(data) {
+  const cols = daftarStatus(state.tugas);
+  const nama = [...new Set(data.map(t => t.pic || "Belum ada PIC"))].sort((a, b) => a.localeCompare(b));
+  const legend = `<div class="legend">${cols.map(k => `<span><i style="background:${warnaStatus(k)}"></i>${esc(k)}</span>`).join("")}</div>`;
+  return `<div class="people">` + nama.map(n => {
+    const mine = data.filter(t => (t.pic || "Belum ada PIC") === n);
+    const done = mine.filter(isDone).length, late = mine.filter(isLate).length;
+    const pct = Math.round(done / mine.length * 100);
+    const seg = cols.map(k => { const c = mine.filter(t => norm(t.status || "Tanpa status") === norm(k)).length;
+      return c ? `<span style="width:${c / mine.length * 100}%;background:${warnaStatus(k)}" title="${esc(k)}: ${c} tugas"></span>` : ""; }).join("");
+    const list = [...mine].sort((a, b) => isDone(a) - isDone(b) || byDeadline(a, b)).slice(0, 6);
+    return `<article class="pcard">
+      <header><span class="avatar lg" style="background:${n === "Belum ada PIC" ? "var(--text-3)" : warnaNama(n)}">${esc(inisial(n))}</span>
+        <div><h3>${esc(n)}</h3><div class="sub">${mine.length} tugas${late ? ` · <span style="color:var(--critical-ink);font-weight:600">${late} terlambat</span>` : ""}</div></div>
+        <div class="pct"><b>${pct}%</b><span class="sub">selesai</span></div></header>
+      <div class="stack" role="img" aria-label="Komposisi status tugas ${esc(n)}">${seg}</div>${legend}
+      <ul class="plist">${list.map(t => `<li data-id="${t.id}" tabindex="0"><span class="t">${esc(t.tugas)}</span>${chipDeadline(t) || `<span class="chip">${esc(t.status)}</span>`}</li>`).join("")}</ul>
+      ${mine.length > list.length ? `<div class="sub" style="margin-top:8px">+${mine.length - list.length} tugas lainnya</div>` : ""}
+    </article>`;
+  }).join("") + `</div>`;
 }
 
-// ---------- Ambil data ----------
-async function muat() {
+function renderSkeleton() {
+  $("view").innerHTML = `<div class="board" style="--cols:4">${[0, 1, 2, 3].map(() =>
+    `<div class="col"><div class="skel" style="height:18px;width:50%;margin:4px 4px 14px"></div>${[0, 1].map(() => `<div class="skel" style="height:96px;margin-bottom:10px"></div>`).join("")}</div>`).join("")}</div>`;
+}
+
+// ---------- Detail ----------
+function bukaDetail(id) {
+  const t = state.tugas.find(x => x.id === +id); if (!t) return;
+  $("dTitle").textContent = t.tugas;
+  const h = t.deadline ? sisaHari(t.deadline) : null;
+  $("dBody").innerHTML = `<dl class="fields">
+      <dt>Status</dt><dd><span class="status-pill"><i style="background:${warnaStatus(t.status)}"></i>${esc(t.status || "Tanpa status")}</span></dd>
+      <dt>PIC</dt><dd>${personHtml(t.pic)}</dd>
+      <dt>Prioritas</dt><dd>${prioHtml(t.prioritas) || "—"}</dd>
+      <dt>Deadline</dt><dd>${t.deadline ? `${fmtTgl(t.deadline, true)} &nbsp;${chipDeadline(t)}` : esc(t.deadlineTeks || "—")}</dd>
+      <dt>Baris di Sheets</dt><dd>Baris ${t.baris}</dd></dl>
+    ${t.catatan ? `<div class="note-box">${esc(t.catatan)}</div>` : ""}`;
+  $("dEdit").classList.toggle("hidden", !CFG.editUrl);
+  if (CFG.editUrl) $("dEdit").href = sheetRangeUrl(t.baris);
+  $("dlgTask").showModal();
+}
+function sheetRangeUrl(baris) {
+  try { const u = new URL(CFG.editUrl); u.hash = `gid=${new URLSearchParams(u.hash.slice(1)).get("gid") || 0}&range=A${baris}`; return u.toString(); }
+  catch (e) { return CFG.editUrl; }
+}
+
+// ---------- Data ----------
+function setSync(cls, teks) { const s = $("sync"); s.className = "sync " + cls; s.querySelector(".txt").textContent = teks; s.title = teks; }
+function setAlert(html, err) { $("alert").innerHTML = html ? `<div class="alert${err ? " err" : ""}">${icon(err ? "alert" : "help")}<div>${html}</div></div>`.replace(/<svg class=""/, '<svg style="width:18px;height:18px;flex:none;margin-top:2px"') : ""; }
+
+let memuat = false;
+async function muat(manual) {
+  if (memuat) return; memuat = true;
+  $("btnRefresh").classList.add("spin");
+  if (!state.loaded) renderSkeleton();
+  setSync("loading", "Menyinkronkan…");
   try {
     let text;
     if (CFG.csvUrl) {
-      const url = CFG.csvUrl + (CFG.csvUrl.includes("?") ? "&" : "?") + "_=" + Date.now();
-      const res = await fetch(url, { cache: "no-store" });
-      if (!res.ok) throw new Error("HTTP " + res.status);
+      const res = await fetch(CFG.csvUrl + (CFG.csvUrl.includes("?") ? "&" : "?") + "_=" + Date.now(), { cache: "no-store", credentials: "omit" });
+      if (!res.ok) throw new Error(`Server Google merespons ${res.status}.`);
       text = await res.text();
-      if (text.trim().startsWith("<")) throw new Error("Link bukan CSV. Pastikan memilih format CSV saat Publikasikan ke web.");
-      banner("");
+      if (text.trim().startsWith("<")) throw new Error("Link di config.js bukan link CSV. Gunakan link dari File → Bagikan → Publikasikan ke web → format CSV.");
+      setAlert("");
     } else {
       text = CONTOH;
-      banner("Mode contoh: isi <b>csvUrl</b> di file <code>config.js</code> dengan link CSV Google Sheets Anda.");
+      setAlert("<b>Mode contoh</b>Data di bawah hanya contoh. Isi <code>csvUrl</code> di file <code>config.js</code> dengan link CSV Google Sheets Anda.");
     }
-    semuaTugas = keObjek(parseCSV(text));
-    isiFilterPic(); render();
-    $("lastUpdate").textContent = "Diperbarui " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) +
-      ` · otomatis tiap ${CFG.refreshDetik} detik`;
+    state.tugas = keTugas(parseCSV(text));
+    state.loaded = true;
+    isiFilterPic();
+    render();
+    setSync("ok", "Tersinkron " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }));
   } catch (e) {
-    banner("Gagal memuat data: " + esc(e.message), true);
+    setSync("err", "Gagal sinkron");
+    const msg = e instanceof TypeError ? "Tidak bisa terhubung. Periksa koneksi internet Anda." : e.message;
+    setAlert(`<b>Data tidak bisa dimuat</b>${esc(msg)}${state.loaded ? " Dashboard menampilkan data terakhir yang berhasil dimuat." : ""}`, true);
+    if (!state.loaded) $("view").innerHTML = emptyHtml("Data belum tersedia", "Klik tombol muat ulang di kanan atas untuk mencoba lagi.");
+  } finally {
+    memuat = false;
+    $("btnRefresh").classList.remove("spin");
   }
 }
+function isiFilterPic() {
+  const sel = $("fPic"), nama = [...new Set(state.tugas.map(t => t.pic).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  sel.innerHTML = `<option value="">Semua orang</option>` + nama.map(n => `<option>${esc(n)}</option>`).join("");
+  if (!nama.includes(state.pic)) state.pic = "";
+  sel.value = state.pic;
+}
+
+// ---------- Event ----------
+function setTheme(t) {
+  document.documentElement.dataset.theme = t; LS.set("theme", t);
+  try { localStorage.setItem("dash-theme", t); } catch (e) {}
+  $("btnTheme").innerHTML = icon(t === "dark" ? "sun" : "moon");
+}
+const currentTheme = () => document.documentElement.dataset.theme || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
 
 document.title = CFG.judul;
 $("judul").textContent = CFG.judul;
-if (CFG.editUrl) { $("editLink").href = CFG.editUrl; $("editLink").classList.remove("hidden"); }
-$("cari").addEventListener("input", render);
-$("filterPic").addEventListener("change", render);
-$("refresh").addEventListener("click", muat);
+$("tanggal").textContent = new Date().toLocaleDateString("id-ID", { weekday: "long", day: "numeric", month: "long", year: "numeric" });
+$("hStatus").innerHTML = CFG.kolomStatus.map(s => `<code>${esc(s)}</code>`).join(", ");
+if (CFG.editUrl) { $("btnEdit").href = CFG.editUrl; $("btnEdit").classList.remove("hidden"); }
+$("btnTheme").innerHTML = icon(currentTheme() === "dark" ? "sun" : "moon");
+
+$("btnTheme").onclick = () => setTheme(currentTheme() === "dark" ? "light" : "dark");
+$("btnRefresh").onclick = () => muat(true);
+$("btnHelp").onclick = $("btnHelp2").onclick = () => $("dlgHelp").showModal();
+$("fCari").oninput = e => { state.cari = e.target.value; render(); };
+$("fPic").onchange = e => { state.pic = e.target.value; render(); };
+$("fPrio").onchange = e => { state.prio = e.target.value; render(); };
+$("kLateBtn").onclick = () => { state.quick = state.quick === "late" ? "" : "late"; render(); };
+$("kSoonBtn").onclick = () => { state.quick = state.quick === "soon" ? "" : "soon"; render(); };
+$("fReset").onclick = () => { Object.assign(state, { cari: "", pic: "", prio: "", quick: "" }); $("fCari").value = ""; $("fPic").value = ""; $("fPrio").value = ""; render(); };
+document.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; state.view = b.dataset.view; LS.set("view", state.view); render(); };
+$("view").addEventListener("click", e => {
+  const s = e.target.closest("[data-sort]");
+  if (s) { const k = s.dataset.sort; state.sort = { key: k, dir: state.sort.key === k ? -state.sort.dir : 1 }; render(); return; }
+  const it = e.target.closest("[data-id]"); if (it) bukaDetail(it.dataset.id);
+});
+$("view").addEventListener("keydown", e => { if ((e.key === "Enter" || e.key === " ") && e.target.matches("tr[data-id], li[data-id]")) { e.preventDefault(); bukaDetail(e.target.dataset.id); } });
+document.querySelectorAll("dialog").forEach(d => {
+  d.addEventListener("click", e => { if (e.target === d || e.target.closest("[data-close]")) d.close(); });
+});
+document.addEventListener("visibilitychange", () => { if (!document.hidden) muat(); });
+
 muat();
-setInterval(muat, Math.max(15, CFG.refreshDetik) * 1000);
+setInterval(() => { if (!document.hidden) muat(); }, Math.max(15, CFG.refreshDetik) * 1000);
 </script>
 </body>
 </html>

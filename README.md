@@ -66,7 +66,13 @@ Bagikan link itu ke rekan. Mereka membuka dashboard di link tersebut, dan mengup
 | Menghapus tugas | Hapus barisnya |
 | Menambah kolom Kanban (mis. `Ditunda`) | Tambahkan di `kolomStatus` pada `config.js`, lalu upload ulang ke GitHub |
 
-Fitur dashboard: pencarian, filter per orang, ringkasan angka, penanda **telat** (merah) dan **mendekati deadline** (oranye), warna garis kiri kartu = prioritas, muat ulang otomatis tiap 60 detik.
+Fitur dashboard:
+- **3 tampilan**: Kanban, Tabel (bisa diurutkan dengan klik judul kolom), dan Per Orang (beban kerja & progres tiap anggota).
+- **Ringkasan**: total, berjalan, selesai (dengan % progres), terlambat, dan jatuh tempo ≤ 3 hari. Klik kartu *Terlambat* / *Jatuh tempo* untuk memfilter.
+- **Pencarian & filter** per orang dan prioritas.
+- **Klik tugas** untuk melihat detail dan langsung membuka barisnya di Google Sheets.
+- **Mode terang/gelap**, tampilan rapi di HP, tombol **?** berisi panduan singkat untuk rekan.
+- Data dimuat ulang otomatis tiap 60 detik dan saat tab dibuka kembali.
 
 ## Jika ada masalah
 
