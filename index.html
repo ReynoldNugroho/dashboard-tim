@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; connect-src https://docs.google.com https://*.googleusercontent.com; img-src 'self' data:; base-uri 'none'; form-action 'none'">
+<title>Dashboard Pekerjaan Tim</title>
+<script src="config.js"></script>
+<style>
+  :root {
+    --bg: #f4f5f7; --panel: #ebecf0; --card: #ffffff; --text: #172b4d; --muted: #5e6c84;
+    --border: #dfe1e6; --accent: #2563eb; --danger: #d92d20; --danger-bg: #fef3f2;
+    --warn: #b54708; --warn-bg: #fffaeb; --ok: #067647; --ok-bg: #ecfdf3;
+    --shadow: 0 1px 2px rgba(9,30,66,.15);
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #16181d; --panel: #1f2229; --card: #2a2e37; --text: #e6e8ec; --muted: #9aa3b2;
+      --border: #363b46; --accent: #60a5fa; --danger: #f97066; --danger-bg: #3a1d1b;
+      --warn: #fdb022; --warn-bg: #3a2c12; --ok: #47cd89; --ok-bg: #133024;
+      --shadow: 0 1px 2px rgba(0,0,0,.4);
+    }
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+         background: var(--bg); color: var(--text); font-size: 14px; }
+  header { padding: 20px 24px 12px; display: flex; flex-wrap: wrap; gap: 12px;
+           align-items: center; justify-content: space-between; }
+  h1 { margin: 0; font-size: 22px; }
+  .sub { color: var(--muted); font-size: 12px; margin-top: 4px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .btn { border: 1px solid var(--border); background: var(--card); color: var(--text);
+         padding: 8px 12px; border-radius: 6px; cursor: pointer; font-size: 13px;
+         text-decoration: none; display: inline-flex; gap: 6px; align-items: center; }
+  .btn.primary { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .btn:hover { filter: brightness(.96); }
+  select, input[type=search] { border: 1px solid var(--border); background: var(--card);
+         color: var(--text); padding: 8px 10px; border-radius: 6px; font-size: 13px; }
+
+  .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+           gap: 12px; padding: 0 24px 16px; }
+  .stat { background: var(--card); border: 1px solid var(--border); border-radius: 8px; padding: 12px 14px; }
+  .stat .label { color: var(--muted); font-size: 12px; }
+  .stat .value { font-size: 24px; font-weight: 700; margin-top: 2px; font-variant-numeric: tabular-nums; }
+  .stat.danger .value { color: var(--danger); }
+  .stat.ok .value { color: var(--ok); }
+
+  .banner { margin: 0 24px 12px; padding: 10px 14px; border-radius: 6px; font-size: 13px;
+            background: var(--warn-bg); color: var(--warn); border: 1px solid var(--border); }
+  .banner.err { background: var(--danger-bg); color: var(--danger); }
+  .hidden { display: none !important; }
+
+  .board { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(260px, 1fr);
+           gap: 14px; padding: 0 24px 24px; overflow-x: auto; align-items: start; }
+  .col { background: var(--panel); border-radius: 10px; padding: 10px; min-height: 120px; }
+  .col-head { display: flex; justify-content: space-between; align-items: center;
+              padding: 4px 6px 10px; font-weight: 600; font-size: 13px; text-transform: uppercase;
+              letter-spacing: .03em; }
+  .col-head .count { background: var(--card); border-radius: 999px; padding: 1px 9px;
+                     font-size: 12px; color: var(--muted); }
+  .col-head .dot { width: 8px; height: 8px; border-radius: 50%; display: inline-block; margin-right: 8px; }
+  .cards { display: flex; flex-direction: column; gap: 8px; }
+  .empty { color: var(--muted); font-size: 12px; text-align: center; padding: 16px 0; }
+
+  .card { background: var(--card); border-radius: 8px; padding: 10px 12px; box-shadow: var(--shadow);
+          border-left: 4px solid transparent; }
+  .card.p-tinggi { border-left-color: var(--danger); }
+  .card.p-sedang { border-left-color: var(--warn); }
+  .card.p-rendah { border-left-color: var(--ok); }
+  .card .title { font-weight: 600; line-height: 1.35; }
+  .card .note { color: var(--muted); font-size: 12px; margin-top: 4px; line-height: 1.4; }
+  .meta { display: flex; justify-content: space-between; align-items: center; margin-top: 10px; gap: 8px; }
+  .who { display: flex; align-items: center; gap: 6px; font-size: 12px; color: var(--muted); }
+  .avatar { width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center;
+            font-size: 11px; font-weight: 700; color: #fff; flex: none; }
+  .tag { font-size: 11px; padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+         background: var(--panel); color: var(--muted); }
+  .tag.late { background: var(--danger-bg); color: var(--danger); font-weight: 600; }
+  .tag.soon { background: var(--warn-bg); color: var(--warn); font-weight: 600; }
+  .tag.done { background: var(--ok-bg); color: var(--ok); }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1 id="judul">Dashboard Pekerjaan Tim</h1>
+    <div class="sub" id="lastUpdate">Memuat data…</div>
+  </div>
+  <div class="actions">
+    <input type="search" id="cari" placeholder="Cari tugas…">
+    <select id="filterPic"><option value="">Semua orang</option></select>
+    <button class="btn" id="refresh" title="Muat ulang data">⟳ Muat ulang</button>
+    <a class="btn primary hidden" id="editLink" target="_blank" rel="noopener">✎ Edit Data</a>
+  </div>
+</header>
+
+<div class="banner hidden" id="banner"></div>
+
+<section class="stats">
+  <div class="stat"><div class="label">Total tugas</div><div class="value" id="sTotal">–</div></div>
+  <div class="stat"><div class="label">Sedang berjalan</div><div class="value" id="sJalan">–</div></div>
+  <div class="stat ok"><div class="label">Selesai</div><div class="value" id="sSelesai">–</div></div>
+  <div class="stat danger"><div class="label">Terlambat</div><div class="value" id="sTelat">–</div></div>
+</section>
+
+<main class="board" id="board"></main>
+
+<script>
+const CFG = Object.assign({
+  judul: "Dashboard Pekerjaan Tim", csvUrl: "", editUrl: "",
+  kolomStatus: ["To Do", "Proses", "Review", "Selesai"], statusSelesai: "Selesai", refreshDetik: 60
+}, window.DASHBOARD_CONFIG || {});
+
+const CONTOH = `Tugas,PIC,Status,Prioritas,Deadline,Catatan
+Laporan bulanan Q4,Andi,To Do,Tinggi,2026-12-05,Data penjualan dari tim finance
+Survei kepuasan klien,Sari,To Do,Sedang,2026-12-10,
+Desain halaman produk,Budi,Proses,Tinggi,2026-12-03,Revisi warna dari klien
+Testing aplikasi mobile,Sari,Proses,Sedang,2026-12-08,
+Integrasi API v2,Dewi,Review,Tinggi,2026-11-28,Menunggu approval
+Rapat evaluasi Q3,Sari,Selesai,Rendah,2026-11-25,Notulen sudah dikirim
+Kontrak vendor baru,Andi,Selesai,Sedang,2026-11-30,`;
+
+const WARNA_KOLOM = ["#8590a2", "#2563eb", "#f79009", "#12b76a", "#7a5af8", "#ee46bc"];
+const WARNA_AVATAR = ["#2563eb", "#7a5af8", "#ee46bc", "#f79009", "#12b76a", "#06aed4", "#d92d20", "#4e5ba6"];
+const $ = id => document.getElementById(id);
+let semuaTugas = [];
+
+// ---------- Parser CSV (mendukung tanda kutip & koma di dalam sel) ----------
+function parseCSV(text) {
+  const rows = []; let row = [], field = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) {
+      if (c === '"' && text[i + 1] === '"') { field += '"'; i++; }
+      else if (c === '"') q = false;
+      else field += c;
+    } else if (c === '"') q = true;
+    else if (c === ",") { row.push(field); field = ""; }
+    else if (c === "\n" || c === "\r") {
+      if (c === "\r" && text[i + 1] === "\n") i++;
+      row.push(field); rows.push(row); row = []; field = "";
+    } else field += c;
+  }
+  if (field !== "" || row.length) { row.push(field); rows.push(row); }
+  return rows.filter(r => r.some(v => v.trim() !== ""));
+}
+
+function keObjek(rows) {
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const idx = k => head.indexOf(k);
+  return rows.slice(1).map(r => {
+    const get = k => (idx(k) >= 0 ? (r[idx(k)] || "").trim() : "");
+    return { tugas: get("tugas"), pic: get("pic"), status: get("status"),
+             prioritas: get("prioritas"), deadline: parseTanggal(get("deadline")), catatan: get("catatan") };
+  }).filter(t => t.tugas);
+}
+
+// Mendukung 2026-12-05, 05/12/2026, 5-12-2026, dan "5 Des 2026"
+function parseTanggal(s) {
+  if (!s) return null;
+  let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);
+  if (m) return new Date(+m[1], m[2] - 1, +m[3]);
+  m = s.match(/^(\d{1,2})[\/\-.](\d{1,2})[\/\-.](\d{2,4})$/);
+  if (m) { const y = +m[3] < 100 ? 2000 + +m[3] : +m[3]; return new Date(y, m[2] - 1, +m[1]); }
+  const bulan = ["jan","feb","mar","apr","mei","jun","jul","agu","sep","okt","nov","des"];
+  m = s.toLowerCase().match(/^(\d{1,2})\s+([a-z]{3})\w*\s+(\d{4})$/);
+  if (m) { let b = bulan.indexOf(m[2]); if (b < 0) b = ["jan","feb","mar","apr","may","jun","jul","aug","sep","oct","nov","dec"].indexOf(m[2]);
+           if (b >= 0) return new Date(+m[3], b, +m[1]); }
+  const d = new Date(s); return isNaN(d) ? null : d;
+}
+
+const sama = (a, b) => a.trim().toLowerCase() === b.trim().toLowerCase();
+const hariIni = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+const selisihHari = d => Math.round((d - hariIni()) / 86400000);
+const fmtTgl = d => d.toLocaleDateString("id-ID", { day: "numeric", month: "short" });
+const inisial = n => n.split(/\s+/).map(w => w[0]).join("").slice(0, 2).toUpperCase() || "?";
+const warnaNama = n => { let h = 0; for (const c of n) h = (h * 31 + c.charCodeAt(0)) >>> 0; return WARNA_AVATAR[h % WARNA_AVATAR.length]; };
+const esc = s => s.replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const selesai = t => sama(t.status, CFG.statusSelesai);
+const telat = t => !selesai(t) && t.deadline && selisihHari(t.deadline) < 0;
+
+// ---------- Render ----------
+function render() {
+  const q = $("cari").value.trim().toLowerCase();
+  const pic = $("filterPic").value;
+  const data = semuaTugas.filter(t =>
+    (!pic || t.pic === pic) &&
+    (!q || (t.tugas + " " + t.catatan + " " + t.pic).toLowerCase().includes(q)));
+
+  $("sTotal").textContent = data.length;
+  $("sSelesai").textContent = data.filter(selesai).length;
+  $("sJalan").textContent = data.filter(t => !selesai(t)).length;
+  $("sTelat").textContent = data.filter(telat).length;
+
+  // Status yang tidak dikenal tetap ditampilkan di kolom tambahan
+  const kolom = [...CFG.kolomStatus];
+  data.forEach(t => { const s = t.status || "Tanpa status"; if (!kolom.some(k => sama(k, s))) kolom.push(s); });
+
+  $("board").innerHTML = kolom.map((k, i) => {
+    const isi = data.filter(t => sama(t.status || "Tanpa status", k))
+      .sort((a, b) => (a.deadline || Infinity) - (b.deadline || Infinity));
+    return `<section class="col">
+      <div class="col-head"><span><span class="dot" style="background:${WARNA_KOLOM[i % WARNA_KOLOM.length]}"></span>${esc(k)}</span>
+        <span class="count">${isi.length}</span></div>
+      <div class="cards">${isi.length ? isi.map(kartu).join("") : '<div class="empty">Belum ada tugas</div>'}</div>
+    </section>`;
+  }).join("");
+}
+
+function kartu(t) {
+  const p = t.prioritas.toLowerCase();
+  let tag = "";
+  if (t.deadline) {
+    const h = selisihHari(t.deadline);
+    if (selesai(t)) tag = `<span class="tag done">✔ ${fmtTgl(t.deadline)}</span>`;
+    else if (h < 0) tag = `<span class="tag late">⚠ Telat ${-h} hari</span>`;
+    else if (h === 0) tag = `<span class="tag soon">⏰ Hari ini</span>`;
+    else if (h <= 2) tag = `<span class="tag soon">⏰ ${h} hari lagi</span>`;
+    else tag = `<span class="tag">📅 ${fmtTgl(t.deadline)}</span>`;
+  }
+  return `<article class="card ${["tinggi","sedang","rendah"].includes(p) ? "p-" + p : ""}"
+      title="Prioritas: ${esc(t.prioritas || "-")}">
+    <div class="title">${esc(t.tugas)}</div>
+    ${t.catatan ? `<div class="note">${esc(t.catatan)}</div>` : ""}
+    <div class="meta">
+      <span class="who">${t.pic ? `<span class="avatar" style="background:${warnaNama(t.pic)}">${esc(inisial(t.pic))}</span>${esc(t.pic)}` : "<i>Belum ada PIC</i>"}</span>
+      ${tag}
+    </div>
+  </article>`;
+}
+
+function isiFilterPic() {
+  const sel = $("filterPic"), cur = sel.value;
+  const nama = [...new Set(semuaTugas.map(t => t.pic).filter(Boolean))].sort();
+  sel.innerHTML = '<option value="">Semua orang</option>' + nama.map(n => `<option>${esc(n)}</option>`).join("");
+  if (nama.includes(cur)) sel.value = cur;
+}
+
+function banner(msg, err) {
+  const b = $("banner");
+  b.className = "banner" + (err ? " err" : "") + (msg ? "" : " hidden");
+  b.innerHTML = msg || "";
+}
+
+// ---------- Ambil data ----------
+async function muat() {
+  try {
+    let text;
+    if (CFG.csvUrl) {
+      const url = CFG.csvUrl + (CFG.csvUrl.includes("?") ? "&" : "?") + "_=" + Date.now();
+      const res = await fetch(url, { cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      text = await res.text();
+      if (text.trim().startsWith("<")) throw new Error("Link bukan CSV. Pastikan memilih format CSV saat Publikasikan ke web.");
+      banner("");
+    } else {
+      text = CONTOH;
+      banner("Mode contoh: isi <b>csvUrl</b> di file <code>config.js</code> dengan link CSV Google Sheets Anda.");
+    }
+    semuaTugas = keObjek(parseCSV(text));
+    isiFilterPic(); render();
+    $("lastUpdate").textContent = "Diperbarui " + new Date().toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit" }) +
+      ` · otomatis tiap ${CFG.refreshDetik} detik`;
+  } catch (e) {
+    banner("Gagal memuat data: " + esc(e.message), true);
+  }
+}
+
+document.title = CFG.judul;
+$("judul").textContent = CFG.judul;
+if (CFG.editUrl) { $("editLink").href = CFG.editUrl; $("editLink").classList.remove("hidden"); }
+$("cari").addEventListener("input", render);
+$("filterPic").addEventListener("change", render);
+$("refresh").addEventListener("click", muat);
+muat();
+setInterval(muat, Math.max(15, CFG.refreshDetik) * 1000);
+</script>
+</body>
+</html>
