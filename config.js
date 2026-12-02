@@ -17,6 +17,9 @@ window.DASHBOARD_CONFIG = {
   // Urutan kolom Kanban — harus sama dengan isi kolom "Status" di Sheets
   kolomStatus: ["To Do", "Proses", "Review", "Selesai"],
 
+  // Daftar bagian — tampil sebagai tombol filter cepat di dashboard
+  daftarBagian: ["CRM", "BRM", "RPR"],
+
   // Status yang dianggap "selesai" (tidak dihitung terlambat)
   statusSelesai: "Selesai",
 

@@ -12,6 +12,20 @@ Rekan cukup mengedit Sheets; dashboard ikut berubah (jeda ±1–5 menit dari Goo
 
 ---
 
+## Dropdown otomatis di Google Sheets (disarankan)
+
+File [`setup-google-sheets.gs`](setup-google-sheets.gs) menyiapkan Sheets dalam sekali jalan: kolom **Bagian** (CRM/BRM/RPR), dropdown **Bagian, PIC, Status, Prioritas**, kalender untuk **Deadline**, warna status, dan sheet **Pilihan** untuk mengubah daftar isian.
+
+1. Buka Google Sheets → **Ekstensi → Apps Script**.
+2. Hapus isi editor → tempel seluruh isi `setup-google-sheets.gs` → klik **Simpan** (ikon disket).
+3. Pastikan fungsi terpilih **siapkanDashboard** → klik **▶ Jalankan**.
+4. Saat muncul *Otorisasi diperlukan*: **Tinjau izin** → pilih akun Anda → **Lanjutan** → **Buka (tidak aman)** → **Izinkan**. (Ini script milik Anda sendiri, hanya bekerja di spreadsheet ini.)
+5. Kembali ke Sheets — muncul notifikasi *"Dashboard siap ✔"* dan menu baru **Dashboard**.
+
+Menambah anggota/bagian baru: isi di sheet **Pilihan** (kolom D untuk nama PIC, kolom A untuk bagian).
+
+---
+
 ## Langkah 1 — Siapkan Google Sheets
 
 1. Buka https://sheets.new (membuat spreadsheet baru).

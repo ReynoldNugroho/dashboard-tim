@@ -128,6 +128,17 @@
             background-position: calc(100% - 15px) 15px, calc(100% - 10px) 15px; background-size: 5px 5px; background-repeat: no-repeat; }
   .linkbtn { border: 0; background: none; color: var(--accent); cursor: pointer; font-size: 13px; font-weight: 550; padding: 4px; }
   .result-info { font-size: 13px; color: var(--text-2); margin-left: auto; }
+  .scope { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; margin-bottom: 20px; }
+  .scope-label { font-size: 13px; font-weight: 600; color: var(--text-2); }
+  .seg { display: inline-flex; flex-wrap: wrap; gap: 8px; }
+  .seg button { height: 34px; padding: 0 14px; border-radius: 999px; border: 1px solid var(--border-strong); background: var(--surface);
+                cursor: pointer; font-size: 13.5px; font-weight: 600; display: inline-flex; align-items: center; gap: 8px; color: var(--text); }
+  .seg button:hover { background: var(--hover); }
+  .seg button .n { font-size: 11.5px; font-weight: 600; color: var(--text-2); background: var(--surface-2); border-radius: 999px; padding: 0 7px; line-height: 18px; }
+  .seg button[aria-pressed="true"] { background: var(--text); color: var(--surface); border-color: var(--text); }
+  .seg button[aria-pressed="true"] .n { background: rgba(127,127,127,.3); color: inherit; }
+  .bagian { display: inline-flex; align-items: center; font-size: 11px; font-weight: 700; letter-spacing: .04em; padding: 1px 7px;
+            border-radius: 5px; border: 1px solid var(--border-strong); color: var(--text-2); white-space: nowrap; }
 
   /* ---------- Kanban ---------- */
   .board { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(260px, 1fr)); gap: 16px; overflow-x: auto; padding-bottom: 8px; align-items: start; }
@@ -280,6 +291,11 @@
 <main class="wrap">
   <div id="alert"></div>
 
+  <section class="scope" aria-label="Pilih bagian">
+    <span class="scope-label">Bagian</span>
+    <div class="seg" id="segBagian"></div>
+  </section>
+
   <section class="kpis" aria-label="Ringkasan">
     <div class="kpi" style="color:var(--accent)">
       <div class="label"><span class="ico" style="background:var(--accent-soft)"><svg><use href="#i-list"/></svg></span>Total tugas</div>
@@ -324,7 +340,7 @@
 </main>
 
 <footer class="foot">
-  Data diambil langsung dari Google Sheets dan diperbarui otomatis. ·
+  Data dari Google Sheets · perubahan di Sheets tampil di sini dalam ±5 menit ·
   <button class="linkbtn" id="btnHelp2">Cara mengupdate pekerjaan</button>
 </footer>
 
@@ -346,11 +362,10 @@
   <div class="dlg-body">
     <ol class="steps">
       <li>Klik tombol <b>Tambah / Edit Tugas</b> di kanan atas. Google Sheets akan terbuka.</li>
-      <li><b>Tugas baru:</b> isi satu baris baru di bawah data terakhir.</li>
+      <li><b>Tugas baru:</b> isi satu baris baru di bawah data terakhir. Kolom <b>Bagian</b>, <b>PIC</b>, <b>Status</b>, dan <b>Prioritas</b> dipilih dari dropdown.</li>
       <li><b>Pindah status:</b> ubah kolom <b>Status</b>, pilih salah satu: <span id="hStatus"></span>.</li>
-      <li><b>Prioritas:</b> <code>Tinggi</code>, <code>Sedang</code>, atau <code>Rendah</code>.</li>
-      <li><b>Deadline:</b> tulis tanggal, misalnya <code>20/12/2026</code> atau <code>20 Desember 2026</code>.</li>
-      <li>Simpan otomatis. Dashboard akan menampilkan perubahan dalam <b>1–5 menit</b>.</li>
+      <li><b>Deadline:</b> klik dua kali sel untuk memilih tanggal dari kalender.</li>
+      <li>Perubahan tersimpan otomatis. Google memperbarui data untuk dashboard setiap <b>±5 menit</b>, jadi tunggu sebentar lalu klik tombol muat ulang ⟳.</li>
     </ol>
     <div class="note-box">Belum bisa mengedit? Minta pemilik dashboard menambahkan email Anda sebagai <b>Editor</b> di Google Sheets.</div>
   </div>
@@ -360,17 +375,24 @@
 <script>
 const CFG = Object.assign({
   judul: "Dashboard Pekerjaan Tim", csvUrl: "", editUrl: "",
-  kolomStatus: ["To Do", "Proses", "Review", "Selesai"], statusSelesai: "Selesai", refreshDetik: 60
+  kolomStatus: ["To Do", "Proses", "Review", "Selesai"], statusSelesai: "Selesai", refreshDetik: 60,
+  daftarBagian: ["CRM", "BRM", "RPR"]
 }, window.DASHBOARD_CONFIG || {});
 
-const CONTOH = `Tugas,PIC,Status,Prioritas,Deadline,Catatan
-Laporan bulanan Q4,Andi,To Do,Tinggi,2026-12-05,Data penjualan dari tim finance
-Survei kepuasan klien,Sari,To Do,Sedang,2026-12-10,
-Desain halaman produk,Budi,Proses,Tinggi,2026-12-03,Revisi warna dari klien
-Testing aplikasi mobile,Sari,Proses,Sedang,2026-12-08,
-Integrasi API v2,Dewi,Review,Tinggi,2026-11-28,Menunggu approval
-Rapat evaluasi Q3,Sari,Selesai,Rendah,2026-11-25,Notulen sudah dikirim
-Kontrak vendor baru,Andi,Selesai,Sedang,2026-11-30,`;
+const CONTOH = `Tugas,Bagian,PIC,Status,Prioritas,Deadline,Catatan
+Laporan bulanan Q4,CRM,Andi,To Do,Tinggi,2026-12-05,Data penjualan dari tim finance
+Survei kepuasan klien,BRM,Sari,To Do,Sedang,2026-12-10,
+Desain halaman produk,RPR,Budi,Proses,Tinggi,2026-12-03,Revisi warna dari klien
+Testing aplikasi mobile,BRM,Sari,Proses,Sedang,2026-12-08,
+Integrasi API v2,CRM,Dewi,Review,Tinggi,2026-11-28,Menunggu approval
+Rapat evaluasi Q3,RPR,Sari,Selesai,Rendah,2026-11-25,Notulen sudah dikirim
+Kontrak vendor baru,CRM,Andi,Selesai,Sedang,2026-11-30,`;
+
+// Isian lama/bebas tetap dikenali
+const SINONIM_PRIO = { urgent: "Tinggi", high: "Tinggi", penting: "Tinggi", mendesak: "Tinggi", tinggi: "Tinggi",
+                       biasa: "Sedang", normal: "Sedang", medium: "Sedang", sedang: "Sedang", low: "Rendah", rendah: "Rendah" };
+const SINONIM_STATUS = { "todo": "To Do", "to do": "To Do", "belum": "To Do", "belum mulai": "To Do", "progress": "Proses", "on progress": "Proses",
+                         "in progress": "Proses", "dikerjakan": "Proses", "done": "Selesai", "beres": "Selesai", "approval": "Review", "menunggu approval": "Review" };
 
 // Warna status mengikuti urutan kolom (tetap, tidak berputar)
 const WARNA_STATUS = ["var(--s-todo)", "var(--s-proses)", "var(--s-review)", "var(--s-selesai)", "#f47230", "#ee7fac", "#00b894", "#f2a600"];
@@ -379,7 +401,7 @@ const $ = id => document.getElementById(id);
 const LS = { get(k, d) { try { return JSON.parse(localStorage.getItem("dash-" + k)) ?? d; } catch (e) { return d; } },
              set(k, v) { try { localStorage.setItem("dash-" + k, JSON.stringify(v)); } catch (e) {} } };
 
-const state = { tugas: [], view: LS.get("view", "kanban"), cari: "", pic: "", prio: "", quick: "", sort: { key: "deadline", dir: 1 }, loaded: false };
+const state = { tugas: [], view: LS.get("view", "kanban"), bagian: LS.get("bagian", ""), cari: "", pic: "", prio: "", quick: "", sort: { key: "deadline", dir: 1 }, loaded: false };
 
 // ---------- Util ----------
 function parseCSV(text) {
@@ -413,8 +435,10 @@ function keTugas(rows) {
   const col = k => head.indexOf(k);
   return rows.slice(1).map((r, i) => {
     const g = k => (col(k) >= 0 ? (r[col(k)] || "").trim() : "");
-    const st = g("status");
-    return { id: i, baris: i + 2, tugas: g("tugas"), pic: g("pic"), status: st, prioritas: kapital(g("prioritas")),
+    const st = SINONIM_STATUS[norm(g("status"))] || g("status");
+    const pr = g("prioritas");
+    return { id: i, baris: i + 2, tugas: g("tugas"), bagian: g("bagian").toUpperCase(), pic: g("pic"), status: st,
+             prioritas: SINONIM_PRIO[norm(pr)] || kapital(pr),
              deadlineTeks: g("deadline"), deadline: parseTanggal(g("deadline")), catatan: g("catatan") };
   }).filter(t => t.tugas);
 }
@@ -452,15 +476,19 @@ const prioHtml = p => p ? `<span class="prio ${norm(p)}"><i></i>${esc(p)}</span>
 const personHtml = n => n ? `<span class="person"><span class="avatar" style="background:${warnaNama(n)}">${esc(inisial(n))}</span><span>${esc(n)}</span></span>`
                           : `<span class="person" style="font-style:italic">Belum ada PIC</span>`;
 
+const bagianHtml = b => b ? `<span class="bagian">${esc(b)}</span>` : "";
+
 // ---------- Filter ----------
+// "Lingkup" = tugas dalam bagian yang dipilih (dipakai juga untuk angka ringkasan)
+const scoped = () => state.tugas.filter(t => !state.bagian || t.bagian === state.bagian);
 function filtered() {
   const q = norm(state.cari);
-  return state.tugas.filter(t =>
+  return scoped().filter(t =>
     (!state.pic || t.pic === state.pic) &&
     (!state.prio || norm(t.prioritas) === norm(state.prio)) &&
     (state.quick !== "late" || isLate(t)) &&
     (state.quick !== "soon" || isSoon(t)) &&
-    (!q || norm(`${t.tugas} ${t.catatan} ${t.pic} ${t.status}`).includes(q)));
+    (!q || norm(`${t.tugas} ${t.catatan} ${t.pic} ${t.status} ${t.bagian}`).includes(q)));
 }
 const byDeadline = (a, b) => (a.deadline ? a.deadline.getTime() : 9e15) - (b.deadline ? b.deadline.getTime() : 9e15);
 const PRIO_RANK = { tinggi: 0, sedang: 1, rendah: 2 };
@@ -469,7 +497,8 @@ const byPrioDeadline = (a, b) => (PRIO_RANK[norm(a.prioritas)] ?? 3) - (PRIO_RAN
 // ---------- Render ----------
 function render() {
   if (!state.loaded) return;
-  const all = state.tugas, data = filtered();
+  renderBagian();
+  const all = scoped(), data = filtered();
   const done = all.filter(isDone).length, pct = all.length ? Math.round(done / all.length * 100) : 0;
   $("kTotal").textContent = all.length;
   $("kTotalHint").textContent = `${new Set(all.map(t => t.pic).filter(Boolean)).size} orang terlibat`;
@@ -487,9 +516,20 @@ function render() {
   $("info").textContent = aktif ? `Menampilkan ${data.length} dari ${all.length} tugas` : `${all.length} tugas`;
   document.querySelectorAll(".tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.view === state.view));
 
-  if (!all.length) { $("view").innerHTML = emptyHtml("Belum ada tugas", "Tambahkan tugas pertama di Google Sheets, dan tugas itu akan muncul di sini."); return; }
+  if (!all.length) { $("view").innerHTML = emptyHtml(state.bagian ? `Belum ada tugas untuk ${state.bagian}` : "Belum ada tugas",
+    state.bagian ? `Isi kolom Bagian dengan ${state.bagian} di Google Sheets, dan tugasnya akan muncul di sini.` : "Tambahkan tugas pertama di Google Sheets, dan tugas itu akan muncul di sini."); return; }
   if (!data.length) { $("view").innerHTML = emptyHtml("Tidak ada tugas yang cocok", "Coba ubah kata kunci atau hapus filter."); return; }
   $("view").innerHTML = state.view === "tabel" ? renderTabel(data) : state.view === "orang" ? renderOrang(data) : renderKanban(data);
+}
+
+function renderBagian() {
+  const list = [...CFG.daftarBagian];
+  state.tugas.forEach(t => { if (t.bagian && !list.includes(t.bagian)) list.push(t.bagian); });
+  const btn = (val, label, n) => `<button data-bagian="${esc(val)}" aria-pressed="${state.bagian === val}">${esc(label)}<span class="n">${n}</span></button>`;
+  const tanpa = state.tugas.filter(t => !t.bagian).length;
+  $("segBagian").innerHTML = btn("", "Semua", state.tugas.length) +
+    list.map(b => btn(b, b, state.tugas.filter(t => t.bagian === b).length)).join("") +
+    (tanpa ? `<span style="font-size:12.5px;color:var(--text-3);align-self:center">${tanpa} tugas belum diisi bagiannya</span>` : "");
 }
 
 function emptyHtml(judul, teks) {
@@ -511,18 +551,19 @@ function cardHtml(t) {
     <div class="top">${prioHtml(t.prioritas) || "<span></span>"}${chipDeadline(t)}</div>
     <div class="title">${esc(t.tugas)}</div>
     ${t.catatan ? `<div class="note">${esc(t.catatan)}</div>` : ""}
-    <div class="foot">${personHtml(t.pic)}</div></button>`;
+    <div class="foot">${personHtml(t.pic)}${bagianHtml(t.bagian)}</div></button>`;
 }
 
 function renderTabel(data) {
   const { key, dir } = state.sort;
-  const getters = { tugas: t => norm(t.tugas), pic: t => norm(t.pic), status: t => daftarStatus(state.tugas).findIndex(k => norm(k) === norm(t.status)),
+  const getters = { tugas: t => norm(t.tugas), bagian: t => norm(t.bagian) || "~", pic: t => norm(t.pic), status: t => daftarStatus(state.tugas).findIndex(k => norm(k) === norm(t.status)),
                     prioritas: t => PRIO_RANK[norm(t.prioritas)] ?? 3, deadline: t => t.deadline ? t.deadline.getTime() : 9e15 };
   const rows = [...data].sort((a, b) => { const x = getters[key](a), y = getters[key](b); return (x < y ? -1 : x > y ? 1 : 0) * dir; });
   const th = (k, label) => `<th aria-sort="${key === k ? (dir > 0 ? "ascending" : "descending") : "none"}"><button data-sort="${k}">${label}${key === k ? (dir > 0 ? " ↑" : " ↓") : ""}</button></th>`;
-  return `<div class="table-wrap"><table><thead><tr>${th("tugas", "Tugas")}${th("pic", "PIC")}${th("status", "Status")}${th("prioritas", "Prioritas")}${th("deadline", "Deadline")}</tr></thead><tbody>` +
+  return `<div class="table-wrap"><table><thead><tr>${th("tugas", "Tugas")}${th("bagian", "Bagian")}${th("pic", "PIC")}${th("status", "Status")}${th("prioritas", "Prioritas")}${th("deadline", "Deadline")}</tr></thead><tbody>` +
     rows.map(t => `<tr data-id="${t.id}" tabindex="0">
       <td><div style="font-weight:600">${esc(t.tugas)}</div>${t.catatan ? `<div style="font-size:12.5px;color:var(--text-2)">${esc(t.catatan)}</div>` : ""}</td>
+      <td>${bagianHtml(t.bagian) || "—"}</td>
       <td>${personHtml(t.pic)}</td>
       <td><span class="status-pill"><i style="background:${warnaStatus(t.status)}"></i>${esc(t.status || "Tanpa status")}</span></td>
       <td>${prioHtml(t.prioritas) || "—"}</td>
@@ -563,6 +604,7 @@ function bukaDetail(id) {
   const h = t.deadline ? sisaHari(t.deadline) : null;
   $("dBody").innerHTML = `<dl class="fields">
       <dt>Status</dt><dd><span class="status-pill"><i style="background:${warnaStatus(t.status)}"></i>${esc(t.status || "Tanpa status")}</span></dd>
+      <dt>Bagian</dt><dd>${bagianHtml(t.bagian) || "—"}</dd>
       <dt>PIC</dt><dd>${personHtml(t.pic)}</dd>
       <dt>Prioritas</dt><dd>${prioHtml(t.prioritas) || "—"}</dd>
       <dt>Deadline</dt><dd>${t.deadline ? `${fmtTgl(t.deadline, true)} &nbsp;${chipDeadline(t)}` : esc(t.deadlineTeks || "—")}</dd>
@@ -615,7 +657,7 @@ async function muat(manual) {
   }
 }
 function isiFilterPic() {
-  const sel = $("fPic"), nama = [...new Set(state.tugas.map(t => t.pic).filter(Boolean))].sort((a, b) => a.localeCompare(b));
+  const sel = $("fPic"), nama = [...new Set(scoped().map(t => t.pic).filter(Boolean))].sort((a, b) => a.localeCompare(b));
   sel.innerHTML = `<option value="">Semua orang</option>` + nama.map(n => `<option>${esc(n)}</option>`).join("");
   if (!nama.includes(state.pic)) state.pic = "";
   sel.value = state.pic;
@@ -645,6 +687,7 @@ $("fPrio").onchange = e => { state.prio = e.target.value; render(); };
 $("kLateBtn").onclick = () => { state.quick = state.quick === "late" ? "" : "late"; render(); };
 $("kSoonBtn").onclick = () => { state.quick = state.quick === "soon" ? "" : "soon"; render(); };
 $("fReset").onclick = () => { Object.assign(state, { cari: "", pic: "", prio: "", quick: "" }); $("fCari").value = ""; $("fPic").value = ""; $("fPrio").value = ""; render(); };
+$("segBagian").onclick = e => { const b = e.target.closest("[data-bagian]"); if (!b) return; state.bagian = b.dataset.bagian; LS.set("bagian", state.bagian); isiFilterPic(); render(); };
 document.querySelector(".tabs").onclick = e => { const b = e.target.closest("button"); if (!b) return; state.view = b.dataset.view; LS.set("view", state.view); render(); };
 $("view").addEventListener("click", e => {
   const s = e.target.closest("[data-sort]");
