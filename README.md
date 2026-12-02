@@ -1,5 +1,9 @@
 # Panduan Setup Dashboard Kanban (100% Gratis)
 
+> **Dashboard online:** https://reynoldnugroho.github.io/dashboard-tim/
+> **Kode sumber:** https://github.com/ReynoldNugroho/dashboard-tim
+> Untuk mengubah `config.js` nanti: buka repository di atas → klik `config.js` → ikon pensil (Edit) → **Commit changes**. Dashboard diperbarui otomatis dalam ±1 menit.
+
 Cara kerjanya:
 - **Google Sheets** = tempat Anda & rekan mengisi/mengubah data tugas.
 - **GitHub Pages** = website dashboard gratis yang membaca Sheets secara otomatis.
